@@ -1,2 +1,6 @@
 -r requirements.txt
 pytest>=8
+pytest-cov>=5
+ruff>=0.4
+pip-audit>=2
+mypy>=1.0

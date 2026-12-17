@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: soap-adapter-config
+  labels:
+    app: soap-adapter
+data:
+  SOAP_URL: "http://legacy-soap-service:8001/soap"
+  SOAP_NAMESPACE: "http://example.com/legacy/customer"
+  SOAP_VERSION: "1.1"
+  SOAP_TIMEOUT: "10"
+  WS_PASSWORD_TYPE: "digest"
+  RETRY_ATTEMPTS: "2"
+  CACHE_TTL_SECONDS: "30"
+  RATE_LIMIT: "60/minute"
+  CORS_ORIGINS: "https://app.example.com"
+  LOG_FORMAT: "json"

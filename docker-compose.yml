@@ -1,0 +1,46 @@
+services:
+  legacy:
+    build: .
+    command:
+      - uvicorn
+      - mock.legacy:create_mock
+      - --factory
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8001"
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/soap')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  adapter:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SOAP_URL: http://legacy:8001/soap
+      SOAP_NAMESPACE: http://example.com/legacy/customer
+      SOAP_VERSION: "1.1"
+      SOAP_TIMEOUT: "10"
+      API_KEYS: change-me
+      RATE_LIMIT: 60/minute
+      RETRY_ATTEMPTS: "2"
+      CACHE_TTL_SECONDS: "30"
+      CACHE_MAX_SIZE: "1000"
+      MAX_BODY_BYTES: "1048576"
+      CORS_ORIGINS: http://localhost:3000
+      LOG_FORMAT: json
+    depends_on:
+      legacy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

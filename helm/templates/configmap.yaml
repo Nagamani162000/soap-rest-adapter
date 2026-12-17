@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "soap-rest-adapter.fullname" . }}
+  labels:
+    {{- include "soap-rest-adapter.labels" . | nindent 4 }}
+data:
+  SOAP_URL: {{ .Values.config.soapUrl | quote }}
+  SOAP_NAMESPACE: {{ .Values.config.soapNamespace | quote }}
+  SOAP_TIMEOUT: {{ .Values.config.soapTimeout | quote }}
+  SOAP_VERSION: {{ .Values.config.soapVersion | quote }}
+  CORS_ORIGINS: {{ .Values.config.corsOrigins | quote }}
+  RATE_LIMIT: {{ .Values.config.rateLimit | quote }}
+  LOG_FORMAT: {{ .Values.config.logFormat | quote }}
+  RETRY_ATTEMPTS: {{ .Values.config.retryAttempts | quote }}
+  CACHE_TTL_SECONDS: {{ .Values.config.cacheTtlSeconds | quote }}
+  CACHE_MAX_SIZE: {{ .Values.config.cacheMaxSize | quote }}
+  MAX_BODY_BYTES: {{ .Values.config.maxBodyBytes | quote }}
+  HTTP_MAX_CONNECTIONS: {{ .Values.config.httpMaxConnections | quote }}
+  HTTP_MAX_KEEPALIVE: {{ .Values.config.httpMaxKeepalive | quote }}
+  CB_FAILURE_THRESHOLD: {{ .Values.config.cbFailureThreshold | quote }}
+  CB_RECOVERY_TIMEOUT: {{ .Values.config.cbRecoveryTimeout | quote }}
+  OTEL_SERVICE_NAME: {{ .Values.config.otelServiceName | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.config.otelExporterOtlpEndpoint | quote }}

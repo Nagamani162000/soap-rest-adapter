@@ -1,4 +1,15 @@
 .venv/
 __pycache__/
+*.pyc
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+dist/
+*.egg-info/
+# Env files with real secrets — keep .env.example in git
 .env
+.env.*
+!.env.example

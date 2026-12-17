@@ -1,0 +1,85 @@
+replicaCount: 2
+
+image:
+  repository: soap-rest-adapter
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: adapter.example.com
+  tls: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+config:
+  soapUrl: "http://legacy-service:8001/soap"
+  soapNamespace: "http://example.com/legacy/customer"
+  soapTimeout: "10"
+  soapVersion: "1.1"
+  corsOrigins: "http://localhost:3000"
+  rateLimit: "60/minute"
+  logFormat: "json"
+  retryAttempts: "2"
+  cacheTtlSeconds: "0"
+  cacheMaxSize: "1000"
+  maxBodyBytes: "1048576"
+  httpMaxConnections: "100"
+  httpMaxKeepalive: "20"
+  cbFailureThreshold: "5"
+  cbRecoveryTimeout: "60"
+  otelServiceName: "soap-rest-adapter"
+  otelExporterOtlpEndpoint: ""
+
+# API keys come from a Secret — set the secret name here.
+# Create it with: kubectl create secret generic adapter-secrets \
+#   --from-literal=apiKeys=key1,key2 \
+#   --from-literal=wsUsername=user \
+#   --from-literal=wsPassword=pass
+secretName: adapter-secrets
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 15
+  failureThreshold: 3
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: "/metrics"
+  prometheus.io/port: "8000"
+
+securityContext:
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 65534
+  allowPrivilegeEscalation: false
