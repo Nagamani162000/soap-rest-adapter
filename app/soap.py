@@ -317,7 +317,9 @@ class SoapClient:
         """Dispatch through the circuit breaker then the retry wrapper."""
         self._cb_check()
         try:
-            result = await self._post(operation, params)
+            # Retry reads only: resending a write could apply it twice.
+            send = self._post if self._is_read(operation) else self._post_once
+            result = await send(operation, params)
             self._cb_on_success()
             return result
         except (SoapTransportError, SoapTimeout):

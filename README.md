@@ -138,7 +138,7 @@ Copy `.env.example` to `.env` and edit. All settings are read from environment v
 | `WS_USERNAME` | _(empty — disabled)_ | WS-Security UsernameToken username |
 | `WS_PASSWORD` | _(empty)_ | WS-Security password |
 | `WS_PASSWORD_TYPE` | `digest` | `digest` (PasswordDigest) or `text` (PasswordText — TLS required) |
-| `RETRY_ATTEMPTS` | `2` | Total SOAP call attempts (1 = no retry); retries only on transport errors |
+| `RETRY_ATTEMPTS` | `2` | Total SOAP call attempts (1 = no retry); retries reads only, on transport errors |
 | `CACHE_TTL_SECONDS` | `0` | In-memory response cache TTL in seconds; `0` disables caching |
 | `API_KEYS` | _(empty — auth off)_ | Comma-separated valid API keys |
 | `RATE_LIMIT` | `60/minute` | Per-key (or per-IP) limit; slowapi syntax, e.g. `100/minute` |
@@ -173,7 +173,7 @@ Sends `application/soap+xml` with the action embedded in Content-Type (no separa
 
 ## Resilience
 
-**Retry** — on transport failures (network unreachable, bad HTTP status) the adapter retries up to `RETRY_ATTEMPTS - 1` extra times with exponential backoff (100 ms base, 2 s cap). SOAP faults and timeouts are not retried.
+**Retry** — on transport failures (network unreachable, bad HTTP status) the adapter retries up to `RETRY_ATTEMPTS - 1` extra times with exponential backoff (100 ms base, 2 s cap). SOAP faults and timeouts are not retried. Writes (create, update, delete) are never retried, to avoid applying them twice.
 
 **Response cache** — set `CACHE_TTL_SECONDS > 0` to cache read responses in memory. Write operations (`Create*`, `Update*`, `Delete*`) automatically flush the cache. Useful for read-heavy workloads against a slow backend; note that all adapter instances maintain independent caches.
 

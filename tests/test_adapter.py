@@ -1277,3 +1277,18 @@ def test_call_list_uncached():
     r1, r2 = asyncio.run(_run())
     assert r1 == r2
     assert len(hits) == 2  # no cache — both calls hit the backend
+
+
+def test_create_is_not_retried():
+    """A write may already have reached the backend, so it is sent only once."""
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(503)
+
+    settings = Settings(soap_url="http://legacy/soap", retry_attempts=3)
+    with TestClient(create_app(settings, transport=httpx.MockTransport(handler))) as c:
+        r = c.post("/customers", json={"name": "A", "email": "a@example.com"})
+    assert r.status_code == 502
+    assert len(calls) == 1
